@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'WanMoein') · WanMoein</title>
+    <title>@yield('title', 'Beranda') · WanMoein Space</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-stone-50 text-stone-900">
@@ -26,7 +26,7 @@
 @auth
     {{-- Sidebar (desktop) / dock bawah (di bawah 1024px) --}}
     <aside class="app-nav">
-        <div class="app-brand">WanMoein</div>
+        <div class="app-brand">@include('partials.brand')</div>
         <nav class="app-menu" aria-label="Menu utama">
             @foreach ($menu as [$rute, $label, $pola, $tampil])
                 @if ($tampil)
@@ -37,11 +37,11 @@
             @endforeach
         </nav>
         <div class="app-user">
-            <p class="text-sm font-medium">{{ auth()->user()->name }}</p>
-            <p class="mb-2 text-xs text-stone-500">{{ $owner ? 'Pemilik' : 'Staf' }}</p>
+            <p class="app-user-nama">{{ auth()->user()->name }}</p>
+            <p class="app-user-peran">{{ $owner ? 'Pemilik' : 'Staf' }}</p>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button class="w-full rounded border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-100">Keluar</button>
+                <button class="btn-keluar">Keluar</button>
             </form>
         </div>
     </aside>

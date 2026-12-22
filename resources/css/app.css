@@ -5,20 +5,83 @@
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
-/* ===== Tema: warna dan font jadi variabel, ubah di sini saja ===== */
+/* ===== Palet krem dan cokelat kopi =====
+   Menimpa warna "stone" bawaan Tailwind, jadi semua kelas stone-* di view ikut berubah. */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-    --color-aksen: #78350f;        /* cokelat kopi */
-    --color-aksen-muda: #fef3c7;   /* krem untuk latar menu aktif */
+    --font-sans: ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+
+    --color-white: #fffcf5;
+    --color-stone-50: #fbf6ea;
+    --color-stone-100: #f5ecd7;
+    --color-stone-200: #e8d9b8;
+    --color-stone-300: #d6c29b;
+    --color-stone-400: #a88f6c;
+    --color-stone-500: #7a604a;
+    --color-stone-600: #5f4636;
+    --color-stone-700: #4a3225;
+    --color-stone-800: #3b1e14;
+    --color-stone-900: #2a140c;
+    --color-stone-950: #1c0d08;
+
+    /* tautan biru jadi hijau daun supaya senada */
+    --color-blue-600: #2f6b43;
+    --color-blue-700: #1f4d2e;
+
+    --color-aksen: #78350f;
+    --color-aksen-muda: #fdecc8;
 }
 
 :root {
     --lebar-sidebar: 15rem;
-    --garis: #e7e5e4;              /* stone-200 */
+    --garis: #e8d9b8;
+    --roast: #3b1e14;
+    --roast-gelap: #2a140c;
+    --crema: #d98a4e;
+    --leaf: #1f4d2e;
+    --aksen: #78350f;
 }
 
-/* ===== Navigasi: sidebar di desktop ===== */
+::selection { background: rgb(217 138 78 / 0.35); }
+
+/* Latar: krem dengan cahaya hangat tipis di sudut */
+body {
+    background-image:
+        radial-gradient(60rem 30rem at 100% 0%, rgb(217 138 78 / 0.14), transparent 60%),
+        radial-gradient(40rem 24rem at 0% 100%, rgb(31 77 46 / 0.07), transparent 60%);
+    background-attachment: fixed;
+}
+
+/* ===== Merek (logo + nama), dipakai di sidebar dan halaman login ===== */
+.brand { display: flex; align-items: center; gap: 0.6rem; }
+.brand-logo {
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
+    padding: 0.2rem;
+    object-fit: contain;
+    border-radius: 0.6rem;
+    background: #f4ebd3;
+    border: 1.5px solid var(--garis);
+}
+.brand-logo-kosong {                 /* tampil selama logo belum dipasang */
+    display: grid;
+    place-items: center;
+    padding: 0;
+    font-weight: 800;
+    font-size: 1.1rem;
+    background: var(--crema);
+    border-color: var(--crema);
+    color: var(--roast);
+}
+.brand-nama { font-size: 1.05rem; font-weight: 700; line-height: 1.1; letter-spacing: 0.01em; }
+.brand-nama b { color: var(--crema); font-weight: 800; }
+
+.brand-besar { flex-direction: column; justify-content: center; gap: 0.5rem; text-align: center; }
+.brand-besar .brand-logo { width: 4.5rem; height: 4.5rem; border-radius: 1.1rem; font-size: 2rem; }
+.brand-besar .brand-nama { font-size: 1.6rem; color: var(--roast); }
+.brand-besar .brand-nama b { color: var(--aksen); }
+
+/* ===== Navigasi: sidebar cokelat tua di desktop ===== */
 .app-nav {
     position: fixed;
     inset: 0 auto 0 0;
@@ -27,14 +90,10 @@
     flex-direction: column;
     gap: 1rem;
     padding: 1rem;
-    background: #fff;
-    border-right: 1px solid var(--garis);
+    background: linear-gradient(180deg, var(--roast), var(--roast-gelap));
+    color: #f4ebd3;
 }
-.app-brand {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: var(--color-aksen);
-}
+.app-brand { padding: 0.25rem 0.25rem 0.5rem; }
 .app-menu {
     display: flex;
     flex-direction: column;
@@ -44,30 +103,69 @@
 }
 .app-link {
     padding: 0.5rem 0.75rem;
-    border-radius: 0.375rem;
+    border-radius: 0.5rem;
     font-size: 0.875rem;
-    color: #44403c;
+    color: #e9dcbe;
+    transition: background-color 0.15s, transform 0.15s;
 }
-.app-link:hover { background: #f5f5f4; }
-.app-link.aktif {
-    background: var(--color-aksen-muda);
-    color: var(--color-aksen);
-    font-weight: 600;
+.app-link:hover { background: rgb(244 235 211 / 0.1); transform: translateX(2px); }
+.app-link.aktif { background: var(--crema); color: var(--roast); font-weight: 700; }
+.app-nav :focus-visible { outline-color: var(--crema); }
+
+.app-user { border-top: 1px solid rgb(244 235 211 / 0.18); padding-top: 0.75rem; }
+.app-user-nama { font-size: 0.875rem; font-weight: 600; }
+.app-user-peran { margin-bottom: 0.5rem; font-size: 0.75rem; color: #cbb991; }
+.btn-keluar {
+    width: 100%;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.875rem;
+    border: 1px solid rgb(244 235 211 / 0.5);
+    border-radius: 0.375rem;
+    background: transparent;
+    color: #f4ebd3;
+    cursor: pointer;
 }
-.app-link:focus-visible,
-button:focus-visible,
-a:focus-visible {
-    outline: 2px solid var(--color-aksen);
-    outline-offset: 2px;
-}
-.app-user { border-top: 1px solid var(--garis); padding-top: 0.75rem; }
+.btn-keluar:hover { background: rgb(244 235 211 / 0.12); }
+
+a:focus-visible,
+button:focus-visible { outline: 2px solid var(--aksen); outline-offset: 2px; }
+
 .app-main {
     margin-left: var(--lebar-sidebar);
     padding: 1.5rem;
     max-width: 72rem;
 }
 
-/* ===== Responsif: di bawah 1024px sidebar berubah jadi dock di bawah layar ===== */
+/* ===== Isi halaman ===== */
+.app-main h1 { font-weight: 800; color: var(--roast); letter-spacing: -0.01em; }
+.app-main h1::after {                /* garis aksen kecil di bawah judul */
+    content: '';
+    display: block;
+    width: 2.75rem;
+    height: 4px;
+    margin-top: 0.4rem;
+    border-radius: 999px;
+    background: var(--crema);
+}
+.app-main .rounded-lg.border {
+    box-shadow: 0 1px 0 rgb(59 30 20 / 0.05), 0 8px 18px -12px rgb(59 30 20 / 0.35);
+}
+.app-main a.rounded-lg.border { transition: transform 0.15s, box-shadow 0.15s; }
+.app-main a.rounded-lg.border:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px -12px rgb(59 30 20 / 0.5);
+}
+.app-main tbody tr:hover { background: rgb(217 138 78 / 0.08); }
+
+@keyframes muncul { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: no-preference) {
+    .app-main > * { animation: muncul 0.35s ease-out both; }
+    .app-main > *:nth-child(2) { animation-delay: 0.04s; }
+    .app-main > *:nth-child(3) { animation-delay: 0.08s; }
+    .app-main > *:nth-child(4) { animation-delay: 0.12s; }
+}
+
+/* ===== Responsif: di bawah 1024px sidebar jadi dock di bawah layar ===== */
 @media (max-width: 1023px) {
     .app-nav {
         inset: auto 0 0 0;
@@ -76,8 +174,7 @@ a:focus-visible {
         align-items: center;
         gap: 0.5rem;
         padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
-        border-right: 0;
-        border-top: 1px solid var(--garis);
+        background: var(--roast);
         z-index: 20;
     }
     .app-brand { display: none; }
@@ -88,7 +185,7 @@ a:focus-visible {
     .app-main { margin-left: 0; padding: 1rem 1rem 6rem; }
 }
 
-/* ===== Form transaksi (dipakai penjualan/create + resources/js/transaksi.js) ===== */
+/* ===== Form transaksi (penjualan/create + resources/js/transaksi.js) ===== */
 .qty-row {
     display: flex;
     align-items: center;
@@ -98,56 +195,51 @@ a:focus-visible {
     border-radius: 0.5rem;
     transition: background-color 0.15s, border-color 0.15s;
 }
-.qty-row.terpilih {                 /* kelas ini ditambah/dihapus oleh JS */
-    background: var(--color-aksen-muda);
-    border-color: #fcd34d;
-}
+.qty-row.terpilih { background: rgb(217 138 78 / 0.14); border-color: var(--crema); }
 .stepper { display: flex; align-items: center; }
 .stepper input {
     width: 3.5rem;
     text-align: center;
-    border: 1px solid #d6d3d1;
+    border: 1px solid #d6c29b;
     border-radius: 0;
 }
 .step-btn {
     width: 2.5rem;
     height: 2.5rem;
     font-size: 1.25rem;
-    background: #fff;
-    border: 1px solid #d6d3d1;
+    background: #fffcf5;
+    border: 1px solid #d6c29b;
     cursor: pointer;
 }
 .step-btn:first-child { border-radius: 0.375rem 0 0 0.375rem; }
 .step-btn:last-child { border-radius: 0 0.375rem 0.375rem 0; }
-.step-btn:hover { background: #f5f5f4; }
+.step-btn:hover { background: #f5ecd7; }
 .total-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 0.75rem 1rem;
     border-radius: 0.5rem;
-    background: #1c1917;
-    color: #fff;
+    background: var(--roast);
+    color: #fffcf5;
 }
-.total-bar strong { font-size: 1.25rem; }
+.total-bar strong { font-size: 1.25rem; color: var(--crema); }
 .bump { animation: bump 0.25s ease-out; }
-@keyframes bump {
-    50% { transform: scale(1.12); }
-}
+@keyframes bump { 50% { transform: scale(1.12); } }
 
-/* ===== Dialog (konfirmasi dan Ctrl+K), dipakai di langkah JS nanti ===== */
+/* ===== Dialog (konfirmasi dan Ctrl+K) ===== */
 dialog.dialog-app {
     margin: auto;
     padding: 1.25rem;
     width: min(26rem, calc(100vw - 2rem));
     border: 1px solid var(--garis);
     border-radius: 0.75rem;
-    box-shadow: 0 20px 40px rgb(0 0 0 / 0.2);
+    background: #fffcf5;
+    box-shadow: 0 20px 40px rgb(59 30 20 / 0.3);
 }
-dialog.dialog-app::backdrop { background: rgb(28 25 23 / 0.5); }
+dialog.dialog-app::backdrop { background: rgb(42 20 12 / 0.55); }
 
-/* Hormati pengguna yang mematikan animasi */
 @media (prefers-reduced-motion: reduce) {
     .bump { animation: none; }
-    .qty-row { transition: none; }
+    .qty-row, .app-link { transition: none; }
 }
