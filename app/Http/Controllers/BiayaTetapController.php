@@ -50,7 +50,7 @@ class BiayaTetapController extends Controller
     {
         return [
             'nama' => ['required', 'string', 'max:100'],
-            'nominal_bulanan' => ['required', 'numeric', 'min:0'],
+            'nominal_bulanan' => ['required', 'numeric', 'min:0', 'max:10000000000'],
         ];
     }
 }
