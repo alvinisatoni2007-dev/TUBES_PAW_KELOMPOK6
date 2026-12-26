@@ -13,6 +13,8 @@ class UserController extends Controller
 {
     public function index(Request $request)
     {
+        $request->validate(['q' => ['nullable', 'string', 'max:100']], Pesan::umum(), Pesan::atribut());
+
         $users = User::query()
             ->when($request->filled('q'), function ($q) use ($request) {
                 $kata = '%'.$request->input('q').'%';
