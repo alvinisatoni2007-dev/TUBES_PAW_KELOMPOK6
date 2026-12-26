@@ -19,7 +19,7 @@
                 <td class="px-3 py-2">
                     <div class="flex gap-3">
                         <a href="{{ route('biaya-tetap.edit', $b) }}" class="text-blue-700">Edit</a>
-                        <form method="POST" action="{{ route('biaya-tetap.destroy', $b) }}" onsubmit="return confirm('Hapus biaya ini?')">
+                            <form method="POST" action="{{ route('biaya-tetap.destroy', $b) }}" data-konfirmasi="Hapus biaya ini?">
                             @csrf @method('DELETE')
                             <button class="text-red-700">Hapus</button>
                         </form>
