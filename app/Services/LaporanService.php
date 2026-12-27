@@ -37,4 +37,38 @@ class LaporanService
             'transaksi' => (int) $row->transaksi,
         ];
     }
+
+    /** Jumlah transaksi dan omzet per tanggal. */
+    public function rekapHarian(string $dari, string $sampai): array
+    {
+        return $this->itemSelesai($dari, $sampai)
+            ->selectRaw('DATE(penjualans.tanggal) as tanggal')
+            ->selectRaw('COUNT(DISTINCT penjualans.id) as transaksi')
+            ->selectRaw('SUM(penjualan_items.qty * penjualan_items.harga_satuan) as omzet')
+            ->groupByRaw('DATE(penjualans.tanggal)')
+            ->orderByRaw('DATE(penjualans.tanggal)')
+            ->get()->all();
+    }
+
+    /** Jumlah porsi terjual dan omzet per kategori menu. */
+    public function rekapKategori(string $dari, string $sampai): array
+    {
+        return $this->itemSelesai($dari, $sampai)
+            ->join('menus', 'menus.id', '=', 'penjualan_items.menu_id')
+            ->selectRaw("COALESCE(menus.kategori, 'Tanpa kategori') as kategori")
+            ->selectRaw('SUM(penjualan_items.qty) as item')
+            ->selectRaw('SUM(penjualan_items.qty * penjualan_items.harga_satuan) as omzet')
+            ->groupBy('menus.kategori')
+            ->orderByDesc('omzet')
+            ->get()->all();
+    }
+
+    private function itemSelesai(string $dari, string $sampai)
+    {
+        return DB::table('penjualan_items')
+            ->join('penjualans', 'penjualans.id', '=', 'penjualan_items.penjualan_id')
+            ->where('penjualans.status', Penjualan::SELESAI)
+            ->whereDate('penjualans.tanggal', '>=', $dari)
+            ->whereDate('penjualans.tanggal', '<=', $sampai);
+    }
 }

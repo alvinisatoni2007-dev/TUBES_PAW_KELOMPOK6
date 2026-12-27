@@ -36,12 +36,20 @@ class LaporanController extends Controller
             return $this->csv("laporan-penjualan_{$dari}_sd_{$sampai}.csv", ['Kode', 'Tanggal', 'Kasir', 'Status', 'Total'], $rows);
         }
 
-        return view('laporan.penjualan', [
+        $data = [
             'dari' => $dari,
             'sampai' => $sampai,
             'ringkasan' => $laporan->ringkasan($dari, $sampai),
-            'penjualans' => $query->paginate(20)->withQueryString(),
-        ]);
+            'harian' => $laporan->rekapHarian($dari, $sampai),
+            'kategori' => $laporan->rekapKategori($dari, $sampai),
+        ];
+
+        // Halaman cetak memuat semua transaksi, tanpa paginasi
+        if ($request->input('export') === 'pdf') {
+            return view('laporan.cetak', $data + ['penjualans' => $query->get()]);
+        }
+
+        return view('laporan.penjualan', $data + ['penjualans' => $query->paginate(20)->withQueryString()]);
     }
 
     public function stok(Request $request)
