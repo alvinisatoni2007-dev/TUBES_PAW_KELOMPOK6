@@ -53,6 +53,42 @@ class PenjualanService
         });
     }
 
+    /** Ubah item transaksi yang masih diproses (stok belum berkurang). */
+    public function ubah(Penjualan $penjualan, array $items): void
+    {
+        if (count($items) === 0) {
+            throw ValidationException::withMessages(['items' => 'Minimal satu menu harus dipilih.']);
+        }
+
+        DB::transaction(function () use ($penjualan, $items) {
+            $p = Penjualan::with('items')->lockForUpdate()->findOrFail($penjualan->id);
+
+            if ($p->status !== Penjualan::DIPROSES) {
+                throw ValidationException::withMessages(['status' => 'Transaksi sudah tidak bisa diedit.']);
+            }
+
+            $lama = $p->items->keyBy('menu_id');
+            $p->items()->delete();
+
+            $total = 0;
+            foreach ($items as $row) {
+                $menu = Menu::with('bahans')->findOrFail($row['menu_id']);
+                // menu yang sudah ada tetap memakai harga dan HPP saat pertama dicatat
+                $harga = $lama[$menu->id]->harga_satuan ?? $menu->harga_jual;
+
+                $p->items()->create([
+                    'menu_id' => $menu->id,
+                    'qty' => $row['qty'],
+                    'harga_satuan' => $harga,
+                    'hpp_satuan' => $lama[$menu->id]->hpp_satuan ?? $this->hpp->hppMenu($menu),
+                ]);
+                $total += (float) $harga * (int) $row['qty'];
+            }
+
+            $p->update(['total' => $total]);
+        });
+    }
+
     public function ubahStatus(Penjualan $penjualan, string $statusBaru): Penjualan
     {
         return DB::transaction(function () use ($penjualan, $statusBaru) {
