@@ -25,7 +25,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:owner,staff')->group(function () {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
-        Route::resource('penjualan', PenjualanController::class)->only(['index', 'create', 'store', 'show']);
+        Route::resource('penjualan', PenjualanController::class)->except(['destroy']);
         Route::patch('penjualan/{penjualan}/status', [PenjualanController::class, 'ubahStatus'])->name('penjualan.status');
 
         Route::get('bahan-baku', [BahanBakuController::class, 'index'])->name('bahan-baku.index');
@@ -33,6 +33,7 @@ Route::middleware('auth')->group(function () {
 
     // ===== Pemilik saja: data master, belanja, laporan, pengguna =====
     Route::middleware('role:owner')->group(function () {
+        Route::delete('penjualan/{penjualan}', [PenjualanController::class, 'destroy'])->name('penjualan.destroy');
         Route::resource('bahan-baku', BahanBakuController::class)
             ->except(['index', 'show'])->parameters(['bahan-baku' => 'bahanBaku']);
         Route::resource('menu', MenuController::class)->except(['show']);
