@@ -74,6 +74,36 @@ class PenjualanController extends Controller
         ]);
     }
 
+    public function edit(Penjualan $penjualan)
+    {
+        if ($penjualan->status !== Penjualan::DIPROSES) {
+            return redirect()->route('penjualan.show', $penjualan)
+                ->with('error', 'Hanya transaksi berstatus diproses yang bisa diedit.');
+        }
+
+        $dipakai = $penjualan->items()->pluck('menu_id');
+
+        return view('penjualan.create', [
+            'penjualan' => $penjualan->load('items'),
+            // menu yang sudah nonaktif tetap tampil kalau ada di transaksi ini
+            'menus' => Menu::where('aktif', true)->orWhereIn('id', $dipakai)->orderBy('nama')->get(),
+        ]);
+    }
+
+    public function update(Request $request, Penjualan $penjualan, PenjualanService $service)
+    {
+        $data = $request->validate([
+            'qty' => ['required', 'array'],
+            'qty.*' => ['nullable', 'integer', 'min:0', 'max:999'],
+        ], Pesan::umum(), Pesan::atribut());
+
+        $boleh = Menu::where('aktif', true)->pluck('id')->merge($penjualan->items()->pluck('menu_id'))->all();
+        $service->ubah($penjualan, $this->susunItem($data['qty'], $boleh));
+
+        return redirect()->route('penjualan.show', $penjualan)
+            ->with('status', 'Transaksi '.$penjualan->kode.' diperbarui.');
+    }
+
     public function ubahStatus(Request $request, Penjualan $penjualan, PenjualanService $service)
     {
         $request->validate(['status' => ['required', 'in:selesai,batal']], Pesan::umum(), Pesan::atribut());
