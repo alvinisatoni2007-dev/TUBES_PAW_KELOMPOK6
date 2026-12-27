@@ -10,6 +10,23 @@
     @if ($menu->exists) @method('PUT') @endif
 
     @include('partials.field', ['name' => 'nama', 'label' => 'Nama menu', 'value' => $menu->nama])
+
+    <div>
+        <label for="kategori" class="mb-1 block text-sm font-medium">Kategori</label>
+        <select id="kategori" name="kategori"
+                class="w-full rounded border border-stone-300 px-3 py-2" required>
+            <option value="">-- Pilih Kategori --</option>
+            @foreach (['Kopi', 'Non-Kopi', 'Makanan', 'Snack'] as $kat)
+                <option value="{{ $kat }}" @selected(old('kategori', $menu->kategori) === $kat)>
+                    {{ $kat }}
+                </option>
+            @endforeach
+        </select>
+        @error('kategori')
+            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+        @enderror
+    </div>
+
     @include('partials.field', ['name' => 'harga_jual', 'label' => 'Harga jual (Rp)', 'type' => 'number', 'value' => $menu->harga_jual])
 
     <label class="flex items-center gap-2 text-sm">
