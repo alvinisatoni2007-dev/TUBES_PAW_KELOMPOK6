@@ -13,6 +13,7 @@ class PenjualanController extends Controller
     public function index(Request $request)
     {
         $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', 'in:diproses,selesai,batal'],
             'dari' => ['nullable', 'date'],
             'sampai' => ['nullable', 'date'],
@@ -58,13 +59,7 @@ class PenjualanController extends Controller
             'qty.*' => ['nullable', 'integer', 'min:0', 'max:999'],
         ], Pesan::umum(), Pesan::atribut());
 
-        $aktif = Menu::where('aktif', true)->pluck('id')->all();
-        $items = [];
-        foreach ($data['qty'] as $menuId => $qty) {
-            if ((int) $qty > 0 && in_array((int) $menuId, $aktif, true)) {
-                $items[] = ['menu_id' => (int) $menuId, 'qty' => (int) $qty];
-            }
-        }
+        $items = $this->susunItem($data['qty'], Menu::where('aktif', true)->pluck('id')->all());
 
         $penjualan = $service->buat($request->user(), $data['tanggal'], $items);
 
@@ -90,5 +85,18 @@ class PenjualanController extends Controller
         $service->ubahStatus($penjualan, $request->input('status'));
 
         return back()->with('status', 'Status transaksi '.$penjualan->kode.' menjadi '.$request->input('status').'.');
+    }
+
+    /** Ubah input qty[menu_id] => jumlah menjadi daftar item; jumlah 0 diabaikan. */
+    private function susunItem(array $qty, array $menuBoleh): array
+    {
+        $items = [];
+        foreach ($qty as $menuId => $jumlah) {
+            if ((int) $jumlah > 0 && in_array((int) $menuId, $menuBoleh, true)) {
+                $items[] = ['menu_id' => (int) $menuId, 'qty' => (int) $jumlah];
+            }
+        }
+
+        return $items;
     }
 }
