@@ -23,7 +23,9 @@ class PenjualanService
         }
 
         return DB::transaction(function () use ($user, $tanggal, $items) {
-            $urut = Penjualan::whereDate('tanggal', $tanggal)->count() + 1;
+            // nomor urut diambil dari kode terakhir, bukan jumlah baris, supaya tidak dobel setelah ada yang dihapus
+            $terakhir = Penjualan::whereDate('tanggal', $tanggal)->max('kode');
+            $urut = $terakhir ? (int) substr($terakhir, -4) + 1 : 1;
 
             $penjualan = Penjualan::create([
                 'kode' => 'TRX-'.date('Ymd', strtotime($tanggal)).'-'.str_pad((string) $urut, 4, '0', STR_PAD_LEFT),
