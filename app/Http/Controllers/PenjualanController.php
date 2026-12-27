@@ -104,6 +104,19 @@ class PenjualanController extends Controller
             ->with('status', 'Transaksi '.$penjualan->kode.' diperbarui.');
     }
 
+    public function destroy(Penjualan $penjualan)
+    {
+        // hanya transaksi batal yang boleh dihapus: stoknya sudah dikembalikan dan tidak masuk laporan
+        if ($penjualan->status !== Penjualan::BATAL) {
+            return back()->with('error', 'Hanya transaksi berstatus batal yang bisa dihapus.');
+        }
+
+        $kode = $penjualan->kode;
+        $penjualan->delete(); // item ikut terhapus (cascade)
+
+        return redirect()->route('penjualan.index')->with('status', 'Transaksi '.$kode.' dihapus.');
+    }
+
     public function ubahStatus(Request $request, Penjualan $penjualan, PenjualanService $service)
     {
         $request->validate(['status' => ['required', 'in:selesai,batal']], Pesan::umum(), Pesan::atribut());
