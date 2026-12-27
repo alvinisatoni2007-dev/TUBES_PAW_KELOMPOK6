@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Menu extends Model
 {
     protected $table = 'menus';
-    protected $fillable = ['nama', 'harga_jual', 'aktif'];
+    protected $fillable = ['nama', 'harga_jual', 'aktif', 'kategori'];
 
     protected function casts(): array
     {
