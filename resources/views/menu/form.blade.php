@@ -16,7 +16,7 @@
         <select id="kategori" name="kategori"
                 class="w-full rounded border border-stone-300 px-3 py-2" required>
             <option value="">-- Pilih Kategori --</option>
-            @foreach (['Kopi', 'Non-Kopi', 'Makanan', 'Snack'] as $kat)
+            @foreach (\App\Models\Menu::KATEGORI as $kat)
                 <option value="{{ $kat }}" @selected(old('kategori', $menu->kategori) === $kat)>
                     {{ $kat }}
                 </option>

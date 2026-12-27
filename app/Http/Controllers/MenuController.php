@@ -42,6 +42,7 @@ class MenuController extends Controller
         DB::transaction(function () use ($data, $resep) {
             $menu = Menu::create([
                 'nama' => $data['nama'],
+                'kategori' => $data['kategori'] ?? null,
                 'harga_jual' => $data['harga_jual'],
                 'aktif' => (bool) $data['aktif'],
             ]);
@@ -68,6 +69,7 @@ class MenuController extends Controller
         DB::transaction(function () use ($data, $resep, $menu) {
             $menu->update([
                 'nama' => $data['nama'],
+                'kategori' => $data['kategori'] ?? null,
                 'harga_jual' => $data['harga_jual'],
                 'aktif' => (bool) $data['aktif'],
             ]);
@@ -93,6 +95,7 @@ class MenuController extends Controller
     {
         return [
             'nama' => ['required', 'string', 'max:100', Rule::unique('menus', 'nama')->ignore($menu?->id)],
+            'kategori' => ['nullable', Rule::in(Menu::KATEGORI)],
             'harga_jual' => ['required', 'numeric', 'min:0'],
             'aktif' => ['required', 'boolean'],
             'resep' => ['required', 'array'],

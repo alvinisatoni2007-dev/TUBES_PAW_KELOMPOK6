@@ -7,6 +7,12 @@ use Illuminate\Database\Eloquent\Model;
 class Menu extends Model
 {
     protected $table = 'menus';
+    public const KATEGORI = [
+        'Kopi - Americano Series', 'Kopi - MAT Series', 'Kopi - Klasik', 'Kopi - Khas WanMoein',
+        'Bukan Kopi - Susu', 'Bukan Kopi - Milkshake', 'Bukan Kopi - Teh', 'Bukan Kopi - Mocktail',
+        'Makanan - Ropang', 'Makanan - Camilan', 'Makanan - Nasi', 'Makanan - Mie',
+    ];
+
     protected $fillable = ['nama', 'harga_jual', 'aktif', 'kategori'];
 
     protected function casts(): array
