@@ -7,6 +7,10 @@
     <a href="{{ route('pembelian.create') }}" class="rounded bg-stone-900 px-4 py-2 text-sm text-white hover:bg-stone-700">+ Catat belanja</a>
 </div>
 
+@if ($errors->any())
+    <div role="alert" class="mb-4 rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $errors->first() }}</div>
+@endif
+
 <form method="GET" class="mb-4 flex flex-wrap items-end gap-3">
     <div>
         <label for="bahan_baku_id" class="block text-sm">Bahan</label>
@@ -30,7 +34,7 @@
 
 <div class="overflow-x-auto rounded-lg border border-stone-200 bg-white">
     <table class="min-w-full text-sm">
-        <thead class="bg-stone-100 text-left"><tr><th class="px-3 py-2">Tanggal</th><th class="px-3 py-2">Bahan</th><th class="px-3 py-2">Jumlah</th><th class="px-3 py-2">Harga / satuan</th><th class="px-3 py-2">Total</th></tr></thead>
+        <thead class="bg-stone-100 text-left"><tr><th class="px-3 py-2">Tanggal</th><th class="px-3 py-2">Bahan</th><th class="px-3 py-2">Jumlah</th><th class="px-3 py-2">Harga / satuan</th><th class="px-3 py-2">Total</th><th class="px-3 py-2">Aksi</th></tr></thead>
         <tbody>
         @forelse ($pembelians as $p)
             <tr class="border-t">
@@ -39,9 +43,18 @@
                 <td class="px-3 py-2">{{ rtrim(rtrim(number_format($p->qty, 2, ',', '.'), '0'), ',') }} {{ $p->bahanBaku->satuan }}</td>
                 <td class="px-3 py-2">Rp {{ number_format($p->harga_satuan, 0, ',', '.') }}</td>
                 <td class="px-3 py-2">Rp {{ number_format($p->qty * $p->harga_satuan, 0, ',', '.') }}</td>
+                <td class="px-3 py-2">
+                    <div class="flex gap-3">
+                        <a href="{{ route('pembelian.edit', $p) }}" class="text-blue-700">Edit</a>
+                        <form method="POST" action="{{ route('pembelian.destroy', $p) }}" data-konfirmasi="Hapus catatan belanja ini? Stok akan dikurangi.">
+                            @csrf @method('DELETE')
+                            <button class="text-red-700">Hapus</button>
+                        </form>
+                    </div>
+                </td>
             </tr>
         @empty
-            <tr><td colspan="5" class="px-3 py-6 text-center text-stone-500">Belum ada catatan belanja.</td></tr>
+            <tr><td colspan="6" class="px-3 py-6 text-center text-stone-500">Belum ada catatan belanja.</td></tr>
         @endforelse
         </tbody>
     </table>
