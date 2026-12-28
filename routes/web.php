@@ -41,7 +41,7 @@ Route::middleware('auth')->group(function () {
             ->except(['show'])->parameters(['biaya-tetap' => 'biayaTetap']);
         Route::resource('pengguna', UserController::class)
             ->except(['show'])->parameters(['pengguna' => 'user']);
-        Route::resource('pembelian', PembelianController::class)->only(['index', 'create', 'store']);
+        Route::resource('pembelian', PembelianController::class)->except(['show']);
 
         Route::prefix('laporan')->name('laporan.')->group(function () {
             Route::get('penjualan', [LaporanController::class, 'penjualan'])->name('penjualan');
