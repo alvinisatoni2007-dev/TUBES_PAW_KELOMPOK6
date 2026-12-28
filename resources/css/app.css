@@ -8,7 +8,7 @@
 /* ===== Palet krem dan cokelat kopi =====
    Menimpa warna "stone" bawaan Tailwind, jadi semua kelas stone-* di view ikut berubah. */
 @theme {
-    --font-sans: ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+    --font-sans: 'Poppins', ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
 
     --color-white: #fffcf5;
     --color-stone-50: #fbf6ea;
