@@ -28,6 +28,10 @@
             </label>
             <button class="w-full rounded bg-stone-900 px-4 py-2 text-white hover:bg-stone-700">Masuk</button>
         </form>
+
+        <p class="mt-4 text-center text-sm text-stone-500">
+            Belum punya akun? <a href="{{ route('register') }}" class="text-blue-700">Daftar</a>
+        </p>
     </div>
 </div>
 @endsection
