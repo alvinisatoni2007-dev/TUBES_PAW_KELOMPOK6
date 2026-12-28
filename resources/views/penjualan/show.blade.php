@@ -38,7 +38,14 @@
     </table>
 </div>
 
+@error('status')
+    <div role="alert" class="mt-4 rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>
+@enderror
+
 <div class="mt-4 flex flex-wrap gap-3">
+    @if ($penjualan->status === 'diproses')
+        <a href="{{ route('penjualan.edit', $penjualan) }}" class="rounded border border-stone-300 px-4 py-2">Edit</a>
+    @endif
     @if ($penjualan->status === 'diproses')
         <form method="POST" action="{{ route('penjualan.status', $penjualan) }}">
             @csrf @method('PATCH')
@@ -51,6 +58,12 @@
             @csrf @method('PATCH')
             <input type="hidden" name="status" value="batal">
             <button class="rounded bg-red-700 px-4 py-2 text-white hover:bg-red-600">Batalkan{{ $penjualan->status === 'selesai' ? ' (kembalikan stok)' : '' }}</button>
+        </form>
+    @endif
+    @if ($penjualan->status === 'batal' && $owner)
+        <form method="POST" action="{{ route('penjualan.destroy', $penjualan) }}" onsubmit="return confirm('Hapus permanen transaksi ini?')">
+            @csrf @method('DELETE')
+            <button class="rounded bg-red-700 px-4 py-2 text-white hover:bg-red-600">Hapus transaksi</button>
         </form>
     @endif
 </div>

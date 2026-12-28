@@ -16,6 +16,8 @@ Route::redirect('/', '/dashboard');
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:6,1');
 });
 
 Route::middleware('auth')->group(function () {
@@ -25,7 +27,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:owner,staff')->group(function () {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
-        Route::resource('penjualan', PenjualanController::class)->only(['index', 'create', 'store', 'show']);
+        Route::resource('penjualan', PenjualanController::class)->except(['destroy']);
         Route::patch('penjualan/{penjualan}/status', [PenjualanController::class, 'ubahStatus'])->name('penjualan.status');
 
         Route::get('bahan-baku', [BahanBakuController::class, 'index'])->name('bahan-baku.index');
@@ -33,6 +35,7 @@ Route::middleware('auth')->group(function () {
 
     // ===== Pemilik saja: data master, belanja, laporan, pengguna =====
     Route::middleware('role:owner')->group(function () {
+        Route::delete('penjualan/{penjualan}', [PenjualanController::class, 'destroy'])->name('penjualan.destroy');
         Route::resource('bahan-baku', BahanBakuController::class)
             ->except(['index', 'show'])->parameters(['bahan-baku' => 'bahanBaku']);
         Route::resource('menu', MenuController::class)->except(['show']);
@@ -40,7 +43,7 @@ Route::middleware('auth')->group(function () {
             ->except(['show'])->parameters(['biaya-tetap' => 'biayaTetap']);
         Route::resource('pengguna', UserController::class)
             ->except(['show'])->parameters(['pengguna' => 'user']);
-        Route::resource('pembelian', PembelianController::class)->only(['index', 'create', 'store']);
+        Route::resource('pembelian', PembelianController::class)->except(['show']);
 
         Route::prefix('laporan')->name('laporan.')->group(function () {
             Route::get('penjualan', [LaporanController::class, 'penjualan'])->name('penjualan');

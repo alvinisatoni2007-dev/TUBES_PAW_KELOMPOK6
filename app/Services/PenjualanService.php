@@ -23,7 +23,9 @@ class PenjualanService
         }
 
         return DB::transaction(function () use ($user, $tanggal, $items) {
-            $urut = Penjualan::whereDate('tanggal', $tanggal)->count() + 1;
+            // nomor urut diambil dari kode terakhir, bukan jumlah baris, supaya tidak dobel setelah ada yang dihapus
+            $terakhir = Penjualan::whereDate('tanggal', $tanggal)->max('kode');
+            $urut = $terakhir ? (int) substr($terakhir, -4) + 1 : 1;
 
             $penjualan = Penjualan::create([
                 'kode' => 'TRX-'.date('Ymd', strtotime($tanggal)).'-'.str_pad((string) $urut, 4, '0', STR_PAD_LEFT),
@@ -48,6 +50,42 @@ class PenjualanService
             $penjualan->update(['total' => $total]);
 
             return $penjualan->load('items');
+        });
+    }
+
+    /** Ubah item transaksi yang masih diproses (stok belum berkurang). */
+    public function ubah(Penjualan $penjualan, array $items): void
+    {
+        if (count($items) === 0) {
+            throw ValidationException::withMessages(['items' => 'Minimal satu menu harus dipilih.']);
+        }
+
+        DB::transaction(function () use ($penjualan, $items) {
+            $p = Penjualan::with('items')->lockForUpdate()->findOrFail($penjualan->id);
+
+            if ($p->status !== Penjualan::DIPROSES) {
+                throw ValidationException::withMessages(['status' => 'Transaksi sudah tidak bisa diedit.']);
+            }
+
+            $lama = $p->items->keyBy('menu_id');
+            $p->items()->delete();
+
+            $total = 0;
+            foreach ($items as $row) {
+                $menu = Menu::with('bahans')->findOrFail($row['menu_id']);
+                // menu yang sudah ada tetap memakai harga dan HPP saat pertama dicatat
+                $harga = $lama[$menu->id]->harga_satuan ?? $menu->harga_jual;
+
+                $p->items()->create([
+                    'menu_id' => $menu->id,
+                    'qty' => $row['qty'],
+                    'harga_satuan' => $harga,
+                    'hpp_satuan' => $lama[$menu->id]->hpp_satuan ?? $this->hpp->hppMenu($menu),
+                ]);
+                $total += (float) $harga * (int) $row['qty'];
+            }
+
+            $p->update(['total' => $total]);
         });
     }
 

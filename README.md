@@ -27,6 +27,7 @@ php artisan serve
 ## REST API (GET, Basic Auth, khusus pemilik)
 | Endpoint | Isi |
 |---|---|
+| `/api/pembelian`, `/api/pembelian/{id}` | Data belanja bahan |
 | `/api/pengguna` | Data pengguna |
 | `/api/biaya-tetap` | Biaya tetap |
 | `/api/laporan/penjualan` | Ringkasan penjualan |
