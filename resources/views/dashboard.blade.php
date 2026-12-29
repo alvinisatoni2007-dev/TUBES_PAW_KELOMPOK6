@@ -7,8 +7,12 @@
     $rp = fn ($n) => 'Rp '.number_format($n, 0, ',', '.');
 @endphp
 
-<h1 class="mb-1 text-2xl font-semibold">Dashboard</h1>
-<p class="mb-5 text-sm text-stone-500">{{ now()->translatedFormat('l, d F Y') }}</p>
+<header class="hero">
+    <h1>Halo, <em>{{ auth()->user()->name }}</em></h1>
+    <span class="stiker" aria-hidden="true">ngopi<br>dulu!</span>
+    <span class="biji" aria-hidden="true"></span>
+    <p>{{ now()->translatedFormat('l, d F Y') }}</p>
+</header>
 
 {{-- ===== Hari ini (semua peran). Angka keuangan hanya tampil untuk Pemilik ===== --}}
 <section class="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan hari ini">
