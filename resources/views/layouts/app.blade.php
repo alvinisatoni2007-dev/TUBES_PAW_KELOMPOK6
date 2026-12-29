@@ -6,7 +6,7 @@
     <title>@yield('title', 'Beranda') · WanMoein Space</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Caveat:wght@600&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-stone-50 text-stone-900">
@@ -35,7 +35,7 @@
                 @if ($tampil)
                     <a href="{{ route($rute) }}"
                        class="app-link {{ request()->routeIs($pola) ? 'aktif' : '' }}"
-                       @if (request()->routeIs($pola)) aria-current="page" @endif>{{ $label }}</a>
+                       @if (request()->routeIs($pola)) aria-current="page" @endif>@include('partials.icon', ['name' => ['Dashboard' => 'dashboard', 'Transaksi' => 'receipt', 'Bahan baku' => 'stok', 'Menu & resep' => 'menu', 'Belanja bahan' => 'belanja', 'Biaya tetap' => 'wallet', 'Lap. penjualan' => 'chart', 'Lap. stok' => 'clipboard', 'Lap. HPP & BEP' => 'calculator', 'Pengguna' => 'users'][$label]])<span>{{ $label }}</span></a>
                 @endif
             @endforeach
         </nav>
@@ -44,7 +44,7 @@
             <p class="app-user-peran">{{ $owner ? 'Pemilik' : 'Staf' }}</p>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button class="btn-keluar">Keluar</button>
+                <button class="btn-keluar">@include('partials.icon', ['name' => 'logout'])<span>Keluar</span></button>
             </form>
         </div>
     </aside>
